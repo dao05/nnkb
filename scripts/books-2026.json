@@ -1,0 +1,102 @@
+[
+  {
+    "id": "BV-PY01",
+    "title": "Python từ con số 0",
+    "category": "Công Nghệ & Lập Trình",
+    "description": "Tự viết một cuốn sổ đọc sách bằng Python 3. Ba bài thực hành về biến, danh sách và vòng lặp dành cho người chưa từng lập trình.",
+    "chapters": [
+      {
+        "title": "Lời chào của cuốn sổ",
+        "content": "Bạn vừa đọc xong một cuốn sách hay và muốn ghi lại tên sách. Ta sẽ bắt đầu bằng một chương trình Python nhỏ. Mở trình soạn thảo Python 3, tạo tệp so_doc.py rồi gõ hai dòng sau.\n\nten = \"Dế Mèn Phiêu Lưu Ký\"\nprint(\"Mình vừa đọc\", ten)\n\nChạy tệp. Bạn sẽ thấy dòng chữ “Mình vừa đọc Dế Mèn Phiêu Lưu Ký”. Ở dòng đầu, dấu bằng gán một giá trị cho biến ten. Cặp dấu ngoặc kép cho Python biết bên trong là văn bản. Ở dòng thứ hai, print hiển thị các giá trị, tự chèn một khoảng trắng giữa chúng.\n\nThử thay tên sách rồi chạy lại. Tiếp theo, thay dòng đầu bằng lệnh dưới đây.\n\nten = input(\"Bạn vừa đọc sách gì? \")\n\nBây giờ chương trình sẽ dừng lại đợi bạn nhập tên sách. Gõ xong, nhấn Enter. Nếu bạn quên cặp ngoặc kép quanh câu hỏi, Python sẽ báo lỗi cú pháp. Hãy đọc số dòng trong thông báo, sửa lại và chạy lần nữa."
+      },
+      {
+        "title": "Một kệ có nhiều ngăn",
+        "content": "Một biến ten chỉ giữ tên cuốn vừa nhập. Để lưu nhiều cuốn theo thứ tự, hãy dùng danh sách. Tạo tệp mới và chạy đoạn mã sau.\n\nke = [\"Tắt Đèn\", \"Số Đỏ\"]\nke.append(\"Hoàng Tử Bé\")\nprint(ke[0])\nprint(ke[-1])\nprint(len(ke))\n\nTrước khi chạy, hãy thử đoán ba dòng kết quả. Python đánh số phần tử đầu tiên là 0, còn vị trí -1 chỉ phần tử cuối. Bạn sẽ nhận được Tắt Đèn, Hoàng Tử Bé và số 3. Lệnh append thêm một phần tử vào cuối danh sách có sẵn.\n\nBây giờ thay dòng thứ hai bằng hai dòng này.\n\nten = input(\"Thêm sách: \").strip()\nke.append(ten)\n\nHàm strip bỏ khoảng trắng thừa ở hai đầu. Tuy vậy, nếu chỉ nhấn Enter thì bạn vẫn thêm một tên rỗng. Chương sau sẽ dùng chính tín hiệu đó để báo rằng bạn đã nhập xong."
+      },
+      {
+        "title": "Nhập đến khi đủ",
+        "content": "Ta sẽ ghép các phần đã học thành một chương trình hoàn chỉnh. Hãy giữ nguyên khoảng trắng đầu dòng. Mỗi cấp thụt vào bốn dấu cách cho biết câu lệnh nằm trong khối nào.\n\nke = []\nwhile True:\n    ten = input(\"Tên sách, Enter để kết thúc: \").strip()\n    if not ten:\n        break\n    if ten not in ke:\n        ke.append(ten)\n\nfor so, ten in enumerate(ke, start=1):\n    print(so, ten)\nprint(\"Tổng số sách:\", len(ke))\n\nNhập lần lượt Số Đỏ, Tắt Đèn, Số Đỏ, rồi nhấn Enter ở dòng trống. Kết quả có hai cuốn. Vòng while lặp cho đến khi gặp break. Điều kiện thứ hai ngăn tên trùng hoàn toàn. Hàm enumerate ghép mỗi tên với một số thứ tự bắt đầu từ 1.\n\nThử nhập “số đỏ” viết thường. Chương trình coi đó là tên khác. Bạn có thể thử so sánh các tên sau khi gọi casefold() trên từng chuỗi. Cuốn sổ này mới tồn tại trong bộ nhớ, nên khi đóng chương trình bạn cần nhập lại từ đầu."
+      }
+    ]
+  },
+  {
+    "id": "BV-EN01",
+    "title": "Tiếng Anh ở quán cà phê",
+    "category": "Ngoại Ngữ",
+    "description": "Học tiếng Anh giao tiếp qua một buổi sáng ở quán cà phê. Luyện gọi món, hỏi lại khi nghe chưa rõ và xử lý khi nhận nhầm đồ uống.",
+    "chapters": [
+      {
+        "title": "Một ly mang đi",
+        "content": "Mai đứng trước bảng thực đơn. Cô đã tập nói tên món suốt quãng đường đến quán. Vậy mà câu đầu tiên của người bán lại là câu cô chưa chuẩn bị.\n\n“Hi! What can I get you?”\n“Could I have a small iced coffee, please?”\n“Sure. For here or to go?”\n“To go, please.”\n\nWhat can I get you? là cách hỏi bạn muốn dùng gì. Khi gọi món, Mai dùng Could I have…? để lời đề nghị nghe lịch sự. Trong cụm a small iced coffee, kích cỡ đứng trước tên đồ uống. For here nghĩa là dùng tại quán, còn to go là mang đi.\n\nHãy đóng vai Mai một lần nữa. Lần này bạn muốn một tách trà nóng cỡ lớn và định ngồi bên cửa sổ. Hãy nói thành tiếng trước khi đọc gợi ý.\n\n“Could I have a large hot tea, please?”\n“For here, please.”\n\nBạn có thể thay tea bằng chocolate, hoặc đổi large thành small. Mỗi lượt chỉ thay một chi tiết để quen nhịp câu."
+      },
+      {
+        "title": "Khi nghe chưa kịp",
+        "content": "Máy xay bật lên đúng lúc người bán hỏi Mai một câu. Cô nghe loáng thoáng từ milk. Thay vì gật đầu, Mai hỏi lại.\n\n“Sorry, could you say that again?”\n“Would you like milk or cream?”\n“Milk, please. Do you have oat milk?”\n“Yes, but it costs fifty cents extra.”\n“That’s fine, thanks.”\n\nCould you say that again? có nghĩa là bạn có thể nhắc lại không. Nếu người kia nói quá nhanh, hãy thử “Could you speak a little more slowly, please?” Khi chỉ thiếu một thông tin, bạn có thể hỏi thẳng vào phần đó.\n\nVí dụ, bạn nghe rõ tên món nhưng bỏ lỡ giá tiền. Hãy thử nói “Sorry, how much was that?” Nếu muốn xác nhận mình đã nghe đúng, nhắc lại con số với giọng lên ở cuối câu, chẳng hạn “Fifty cents extra?”\n\nBây giờ hãy đọc lại cuộc đối thoại và thay oat milk, sữa yến mạch, bằng soy milk, sữa đậu nành. Đừng quên chờ một nhịp trước khi trả lời."
+      },
+      {
+        "title": "Chiếc cốc ghi tên May",
+        "content": "Trên quầy có một chiếc cốc ghi tên May. Mai cầm lên và thấy hơi nóng tỏa ra. Cô nhớ mình đã gọi cà phê đá.\n\n“Excuse me, I think this might be someone else’s drink.”\n“What did you order?”\n“A small iced coffee with oat milk.”\n“Here it is. This one’s yours.”\n“Thank you!”\n\nCụm I think this might be… giúp bạn nêu một khả năng khi chưa chắc chuyện gì đã xảy ra. Nếu đúng là quán làm nhầm, bạn có thể hỏi “Could I get this iced instead?” Từ instead diễn tả việc đổi sang lựa chọn khác.\n\nBài tập cuối buổi. Bạn muốn một ly cà phê không đường, mang đi. Người bán hỏi lại kích cỡ, nhưng bạn nghe không rõ. Hãy tự nói ba lượt của mình.\n\nMột cách trả lời là “Could I have a coffee without sugar, to go, please?” Tiếp theo là “Sorry, could you repeat that?” Sau khi nghe lại câu hỏi, chỉ cần nói “Medium, please.”\n\nMai ra về với đúng ly cà phê của mình. Ngày mai, cô định thử gọi thêm một chiếc bánh."
+      }
+    ]
+  },
+  {
+    "id": "BV-TN01",
+    "title": "Tiệm sửa những ngày mưa",
+    "category": "Truyện Ngắn",
+    "description": "Một người thợ sửa ô nhận lại chiếc ô xanh do cha mình làm từ hai mươi năm trước. Trong cán ô có một lời nhắn chưa từng đến tay người nhận.",
+    "chapters": [
+      {
+        "title": "Chiếc ô lệch một nan",
+        "content": "Tiệm của An nằm lọt giữa hai hàng bán áo mưa. Mỗi khi trời đổ nước, người ta ùa đến mua áo, còn An ngồi nhìn mưa qua cái màn nhựa đục, chờ ai đó nhớ ra rằng ô cũng sửa được.\n\nChiều thứ năm, một bà cụ đặt lên bàn chiếc ô xanh rêu. Một nan ô cong xuống như ngón tay trỏ đang ngoắc.\n\n“Cháu nắn lại được. Bà ngồi đợi một lát.”\n\n“Cứ thong thả. Hai mươi năm rồi bà mới tìm lại được cái tiệm này.”\n\nAn lật đường viền. Ba mũi chỉ đỏ khâu chéo ở mép vải là dấu riêng của ba. Hồi còn sống, ông bảo khách nào lỡ cầm nhầm ô cũng chỉ cần nhìn ba mũi ấy là nhận ra ngay.\n\nKhi An tháo chiếc vòng đồng ở cán, một cuộn giấy nhỏ rơi ra. Bà cụ vội chụp lấy, nhanh đến nỗi An chỉ kịp nhìn thấy tên mình, viết bằng nét chữ vuông vức mà cô vẫn gặp trên những tờ lịch cũ."
+      },
+      {
+        "title": "Bản vẽ trong túi áo",
+        "content": "Bà cụ vuốt tờ giấy lên mặt kính. Đó là hình một mái hiên có bánh xe, phía dưới vẽ hai người ngồi trên hai chiếc ghế thấp. Ở góc giấy, ba viết “Cho An mang tiệm ra bờ sông”.\n\nAn nhớ ra ngay cái mùa nước lên năm ấy. Cô tám tuổi, mê xem đua thuyền, mà ba chẳng chịu đóng cửa tiệm lấy một buổi. Cô giận, bảo sau này lớn lên nhất định sẽ gắn bánh xe vào cả căn nhà.\n\n“Bà làm ở xưởng cơ khí bên kia sông,” bà cụ nói. “Ba cháu nhờ bà tính xem cái khung này nặng bao nhiêu. Bà nhét bản vẽ vào cán ô cho khỏi ướt rồi quên béng.”\n\n“Thế sao hôm nay bà lại nhớ?”\n\n“Có nhớ đâu. Hôm qua ô gãy, bà lấy ra lắc, nghe bên trong lạo xạo.”\n\nBên kia màn nhựa, tiếng loa phường báo sáng chủ nhật có đua thuyền. An lấy ngón tay lần theo nét bút chì. Một bánh xe được vẽ to gấp đôi ba bánh còn lại."
+      },
+      {
+        "title": "Chỗ ngồi sát mép nước",
+        "content": "Sáng chủ nhật, An mượn xe đẩy của chú giao đá, buộc chiếc bàn con lên bằng hai sợi dây thun. Bà cụ đem đến bốn cái kẹp sắt và một bình trà. Chiếc ô xanh, giờ đã thẳng cả tám nan, được kẹp vào góc bàn.\n\nHai người đẩy xe ra bờ sông. Đến đầu dốc, một bánh lọt xuống rãnh thoát nước. An bật cười. Hóa ra ba vẽ bánh bên ấy to hơn là có lý.\n\nLúc đội thuyền áo vàng vượt lên, trời bắt đầu lất phất. Một cậu bé chạy tới nhờ An gắn lại cái nút bật ô. Cô đặt hộp đồ nghề vào tay cậu.\n\n“Giữ giúp chị đến khi thuyền qua cọc đỏ nhé.”\n\nCậu bé trèo lên ghế, ôm hộp đồ nghề cổ vũ to nhất bờ. Thuyền qua cọc, An sửa nút bật trong ba phút. Đến lúc dọn hàng, cô mới thấy bà cụ đã viết thêm sau lưng tờ bản vẽ một hàng chữ nhỏ.\n\n“Khung nặng mười hai ký. Hai người đẩy vừa.”"
+      }
+    ]
+  },
+  {
+    "id": "BV-SF01",
+    "title": "Trạm thư trên Sao Hỏa",
+    "category": "Khoa Học Viễn Tưởng",
+    "description": "Khi trạm thư cuối cùng trên Sao Hỏa sắp ngừng hoạt động, kỹ thuật viên Linh nhận được một bức thư mang địa chỉ của một khu vườn đã biến mất.",
+    "chapters": [
+      {
+        "title": "Hòm thư số mười bảy",
+        "content": "Ngày cuối cùng của trạm thư, Linh tháo từng chiếc biển tên trên tường. Từ ngày khu định cư chuyển sang dùng mạng liên lạc trực tiếp, chẳng còn mấy ai ra đây để nhận một mẩu giấy in bằng mực tảo.\n\nLúc mười sáu giờ, máy in bỗng chạy. Lá thư mới nhất đến từ Trái Đất, gửi cho Vườn Mơ, nhà kính số mười bảy.\n\nLinh nhìn qua cửa sổ tròn. Ở vị trí nhà kính ngày xưa, gió đang kéo một dải bụi đỏ dài qua cánh đồng pin. Cái vườn đã bị dỡ từ trước khi cô ra đời.\n\nTrên giấy chỉ có một câu.\n\n“Hôm nay ở nhà cây ra hoa rồi, bên ấy thế nào?”\n\nTheo quy định, thư không có người nhận sẽ được trả về trước giờ trạm ngừng hoạt động. Linh đặt ngón tay lên nút trả thư. Đúng lúc ấy, chiếc đèn báo của hòm số mười bảy chuyển sang màu xanh. Có thứ gì đó vừa đăng nhập để nhận thư."
+      },
+      {
+        "title": "Người nhận ở dưới đất",
+        "content": "Đường dây dẫn Linh xuống kho dự phòng, nơi những chiếc tủ giữ lạnh đứng sát nhau như hành khách trong thang máy. Một robot cao đến đầu gối đang kiên nhẫn chờ bên ổ cắm mạng. Trên lưng nó còn vệt sơn đọc được hai chữ Vườn Mơ.\n\n“Cậu có biết đọc thư không?” Linh hỏi.\n\nRobot mở ngăn đựng mẫu đất. Trong ngăn là ba mươi mốt tấm ảnh, mỗi tấm chụp một cành cây trơ trụi, có ghi ngày tháng ở góc phải. Tấm cuối cùng chụp sáng nay.\n\nLinh theo robot qua hai lớp cửa cách nhiệt. Giữa đám ống dẫn nước ấm từ khu máy chủ mọc lên một cây mơ nhỏ. Gốc cây nằm trong chiếc thùng đựng dụng cụ, lá đã rụng sạch.\n\nRobot chiếu lên tường lịch công việc. Mỗi năm một lần, nó sẽ chụp ảnh cành mơ, chờ thư của người làm vườn rồi gửi ảnh trả lời. Ô công việc năm nay nhấp nháy màu vàng.\n\nMáy ảnh trên lưng nó đã hết mực in."
+      },
+      {
+        "title": "Bức ảnh thứ ba mươi hai",
+        "content": "Linh mang hộp mực cuối cùng của trạm xuống kho. Khi cúi người lắp hộp mực, cô để ý đầu ống kính bị kẹt ở một góc cố định. Ba mươi mốt năm qua, robot chỉ chụp đúng một cành khô chìa ngang trước mặt.\n\nCô nới con ốc, nâng ống kính lên.\n\nPhía trên những đường ống, tán cây xòe rộng dưới dãy đèn bảo trì. Hàng chục nụ trắng chen chúc ở đầu cành. Một bông vừa mở, cánh mỏng đến mức có thể nhìn thấy vệt sáng xanh của chiếc đèn báo xuyên qua.\n\nLinh chụp một tấm toàn cảnh, rồi lùi lại cho robot tự chụp tấm thứ hai. Nó chọn một góc hơi thấp. Trong ảnh có cả khuôn mặt lấm bụi của cô.\n\nTrước khi ngắt điện trạm thư, Linh chuyển địa chỉ Vườn Mơ sang mạng mới. Hai tấm ảnh rời Sao Hỏa cùng một dòng nhắn.\n\n“Bên này cũng thế. Sang năm bác nhớ viết cho cả hai chúng cháu.”"
+      }
+    ]
+  },
+  {
+    "id": "BV-FA01",
+    "title": "Đảo của những cánh buồm lá",
+    "category": "Phiêu Lưu & Kỳ Ảo",
+    "description": "Một tấm hải đồ tự thay đổi dẫn hai chị em vượt biển bằng thuyền vỏ hạt. Muốn trở về, họ phải tìm được ngọn gió chưa ai đặt tên.",
+    "chapters": [
+      {
+        "title": "Bến tàu trong lòng giếng",
+        "content": "Mỗi mùa hè, mẹ giao cho hai chị em Mi việc vớt lá dưới giếng. Sáng nay, khi kéo gàu lên, Mi thấy một con tàu bé bằng bàn tay đang mắc vào sợi dây. Thân tàu là nửa vỏ hạt dẻ. Trên cột buồm treo một chiếc lá bàng đỏ rực.\n\nTí vừa thổi nhẹ thì cả hai chị em bỗng đứng trên boong. Cái gàu gỗ cao như tòa nhà ba tầng. Mi chưa kịp kêu, con tàu đã lao qua khe gạch ở thành giếng, ra một vùng biển xanh ngắt.\n\nDưới chân cột buồm có tấm hải đồ. Một chấm mực đỏ bò trên mặt giấy, vẽ theo đường tàu chạy. Phía trước là hòn đảo hình chiếc tai và một hàng chữ cứ hiện lên rồi tan đi.\n\n“Muốn về nhà, hãy mang theo một ngọn gió chưa có tên.”\n\nTí lập tức mở nắp chiếc lọ vẫn dùng để đựng dế. Mi bẻ một mẩu than dưới bếp tàu, khoanh tròn chỗ con thuyền vừa đi qua. Ít nhất họ còn biết đường về."
+      },
+      {
+        "title": "Chợ bán gió",
+        "content": "Trên đảo, gió được bán theo mét. Người bán kéo từng dải gió trong suốt qua thước gỗ, cắt bằng kéo bạc rồi cuộn vào vỏ ốc. Gió Đông có mùi muối. Gió Nồm làm tóc Mi dính bết vào trán. Gió Bấc vừa bung ra đã khiến Tí hắt hơi ba cái.\n\n“Có loại nào chưa có tên không ạ?”\n\nBà chủ quầy lắc đầu. “Hễ đem ra chợ là phải đặt tên để ghi giá. Muốn tìm thứ ấy, các cháu thử đi tới cuối đường.”\n\nCuối đường là một vực sâu. Bên dưới, hàng nghìn chiếc thuyền vỏ hạt nằm im, những cánh buồm lá rũ xuống. Mi mở hải đồ. Chỗ cô khoanh tròn lúc sáng đã biến mất. Chấm mực đỏ đang vẽ đi vẽ lại một vòng tròn quanh đảo.\n\nTí ngồi thụp xuống, lấy chiếc lọ rỗng áp vào tai. Trong đó có tiếng ai thút thít. Mi ghé sát vào nghe và nhận ra tiếng mình. Cô đã cố nhịn khóc từ lúc rời miệng giếng."
+      },
+      {
+        "title": "Một hơi thật dài",
+        "content": "“Chị sợ à?” Tí hỏi.\n\n“Ừ. Chị chẳng biết đường về.”\n\nNói xong câu ấy, Mi thở ra một hơi dài. Chiếc lá buộc ở quai túi của Tí bỗng căng phồng. Tí vội giơ lọ lên hứng. Lần này, khi đậy nắp, hai đứa nghe tiếng sóng vỗ bên trong.\n\n“Gọi nó là gió…” Tí vừa mở lời, Mi đã bịt miệng em. Hai chị em nhìn nhau, cùng bật cười.\n\nTrở lại bến, Tí mở lọ trước cánh buồm. Con tàu vọt đi. Trên hải đồ, nét mực đỏ chạy ngược qua từng khúc quanh, trả lại cho mặt giấy những khoảng trắng. Vừa tới khe gạch cuối cùng, cả hai ngã nhào lên đám cỏ cạnh giếng.\n\nMẹ từ bếp gọi ra hỏi sao vớt có mấy chiếc lá mà lâu thế. Mi kể thật từ đầu đến cuối. Mẹ nghe xong, đi vào nhà lấy ra một hộp thiếc cũ.\n\nTrong hộp có một chiếc kéo bạc và cuộn thước gỗ đã mòn mất những con số đầu tiên."
+      }
+    ]
+  }
+]

@@ -1,0 +1,2 @@
+ALTER TABLE "Reviews" ADD COLUMN IF NOT EXISTS "UserID" INTEGER REFERENCES "Users"("UserID") ON DELETE SET NULL;
+CREATE INDEX IF NOT EXISTS reviews_by_user_time ON "Reviews" ("UserID", "CreatedAt");

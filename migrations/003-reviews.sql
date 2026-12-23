@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS "Reviews" (
+  "ReviewID" SERIAL PRIMARY KEY,
+  "ProductID" VARCHAR(50) NOT NULL REFERENCES "Products"("ProductID") ON DELETE CASCADE,
+  "FullName" VARCHAR(255) NOT NULL,
+  "Phone" VARCHAR(50) NOT NULL,
+  "Rating" INTEGER NOT NULL CHECK ("Rating" BETWEEN 1 AND 5),
+  "Comment" TEXT NOT NULL,
+  "CreatedAt" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS reviews_by_book ON "Reviews" ("ProductID", "CreatedAt");

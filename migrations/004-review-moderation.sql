@@ -1,0 +1,1 @@
+ALTER TABLE "Reviews" ADD COLUMN IF NOT EXISTS "ModerationReason" TEXT;

@@ -1,0 +1,117 @@
+services:
+  ollama:
+    image: ollama/ollama:0.12.6
+    restart: unless-stopped
+    dns: [8.8.8.8, 1.1.1.1]
+    gpus: all
+    environment:
+      OLLAMA_NUM_PARALLEL: 1
+      OLLAMA_MAX_QUEUE: 8
+      OLLAMA_HOST: 0.0.0.0:11434
+    volumes:
+      - ai_models:/root/.ollama
+    networks: [bookverse_network]
+
+  ai_init:
+    image: ollama/ollama:0.12.6
+    restart: "on-failure:4"
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      AI_MODEL: ${AI_MODEL:-qwen3:4b-instruct-2507-q4_K_M}
+    depends_on: [ollama]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - 'until ollama list >/dev/null 2>&1; do sleep 2; done; ollama show "$$AI_MODEL" >/dev/null 2>&1 || ollama pull "$$AI_MODEL"'
+    networks: [bookverse_network]
+
+  voice:
+    build: ./voice
+    restart: unless-stopped
+    networks: [bookverse_network]
+
+  postgres_db:
+    image: postgres:16-alpine
+    container_name: bookverse_postgres
+    restart: unless-stopped
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: bookverse_admin
+      POSTGRES_PASSWORD: bookverse_pass
+      POSTGRES_DB: bookverse_db
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bookverse_admin -d bookverse_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - bookverse_network
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.6
+    container_name: bookverse_meilisearch
+    restart: unless-stopped
+    ports:
+      - "7700:7700"
+    environment:
+      MEILI_MASTER_KEY: masterKeyBookverse123
+      MEILI_ENV: development
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - meili_data:/meili_data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7700/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - bookverse_network
+
+  bookverse_app:
+    env_file:
+      - .env
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bookverse_app
+    restart: unless-stopped
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      OLLAMA_URL: http://ollama:11434
+      AI_MODEL: ${AI_MODEL:-qwen3:4b-instruct-2507-q4_K_M}
+      VOICE_URL: http://voice:8000
+      PORT: 3000
+      DB_HOST: postgres_db
+      DB_PORT: 5432
+      DB_USER: bookverse_admin
+      DB_PASSWORD: bookverse_pass
+      DB_NAME: bookverse_db
+      MEILI_HOST: http://meilisearch:7700
+      MEILI_MASTER_KEY: masterKeyBookverse123
+    volumes:
+      - ./:/app
+      - /app/node_modules
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+      meilisearch:
+        condition: service_healthy
+    networks:
+      - bookverse_network
+
+volumes:
+  ai_models:
+  pg_data:
+  meili_data:
+
+networks:
+  bookverse_network:
+    driver: bridge

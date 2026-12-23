@@ -1,0 +1,27 @@
+{
+  "name": "bookverse-backend",
+  "version": "1.0.0",
+  "description": "BookVerse - Nen tang quan ly sach, tim kiem Meilisearch & OCR AI",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "up": "docker compose up",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "meilisearch": "^0.38.0",
+    "multer": "^1.4.5-lts.1",
+    "pg": "^8.11.5",
+    "tesseract.js": "^5.0.5",
+    "xlsx": "^0.18.5",
+    "xml2js": "^0.6.2"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1",
+    "pg-mem": "^3.0.14"
+  }
+}

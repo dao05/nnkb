@@ -1,0 +1,8 @@
+node_modules/
+voice/models/*.onnx*
+.env
+.env.*
+!.env.example
+npm-debug.log
+test-results/
+public/uploads/

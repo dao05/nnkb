@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BookVerse – Nền Tảng Đọc Sách & Quét Văn Bản Trực Tuyến</title>
+
+  <!-- Google Fonts: Inter & Merriweather -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Merriweather', 'serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/css/style.css?v=6.0">
+</head>
+<body class="h-full bg-white dark:bg-[#0b0f17] text-neutral-900 dark:text-neutral-100 flex flex-col font-sans transition-colors duration-200">
+
+  <!-- =========================================================================
+       1. HEADER / THANH ĐIỀU HƯỚNG CHÍNH
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#0b0f17]/95 backdrop-blur border-b border-neutral-200 dark:border-[#1e293b] transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-4">
+        
+        <!-- Logo & Tên Thương Hiệu -->
+        <a href="javascript:void(0)" onclick="navigateTo('home')" class="flex items-center gap-3 shrink-0 group">
+          <div class="w-9 h-9 rounded-md bg-black text-white dark:bg-white dark:text-black flex items-center justify-center shadow-sm">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-lg font-bold tracking-tight text-black dark:text-white leading-none">BookVerse</span>
+              <span class="text-[10px] font-semibold text-neutral-800 dark:text-neutral-200 bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded border border-neutral-300 dark:border-neutral-700 font-mono leading-none">Thư viện</span>
+            </div>
+            <p class="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium hidden sm:block mt-1">Đọc sách & Nhận diện văn bản OCR</p>
+          </div>
+        </a>
+
+        <!-- Thanh Tìm Kiếm Trung Tâm (Đã sửa rộng rãi, không bị bóp méo) -->
+        <div class="flex-1 max-w-2xl relative mx-2 hidden sm:block" id="global-search-container">
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+              <i data-lucide="search" class="w-4 h-4"></i>
+            </div>
+            <input 
+              type="text" 
+              id="global-search-input"
+              oninput="handleGlobalSearch(this.value)"
+              onfocus="showSearchDropdown()"
+              placeholder="Tìm kiếm tác phẩm, tác giả (vd: Số Đỏ, Dế Mèn, Hoàng Tử Bé...)..." 
+              class="w-full pl-10 pr-24 py-2 bg-slate-100 dark:bg-slate-800 border border-neutral-200 dark:border-neutral-800 rounded-md text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-black dark:focus:border-white focus:bg-white dark:focus:bg-neutral-900 transition-all shadow-inner"
+            >
+            <div class="absolute inset-y-0 right-2 flex items-center pointer-events-none">
+              <span class="text-[11px] text-slate-400 bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded font-mono">ESC</span>
+            </div>
+          </div>
+
+          <!-- Dropdown Kết Quả Tìm Kiếm Rộng Rãi -->
+          <div id="search-dropdown" class="hidden absolute left-0 right-0 top-full mt-2 w-full bg-white dark:bg-slate-800 rounded-lg shadow-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden z-50">
+            <div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-850 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span class="font-medium flex items-center gap-1.5">
+                <i data-lucide="book-marked" class="w-3.5 h-3.5 text-neutral-900 dark:text-neutral-100"></i> Kết quả tìm kiếm
+              </span>
+              <span id="search-latency-badge" class="font-mono text-[11px] text-neutral-600 dark:text-neutral-400"></span>
+            </div>
+            <div id="search-results-list" class="max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700">
+              <!-- Render kết quả qua JavaScript -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Các Nút Điều Hướng & Tiện Ích -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          
+          <!-- Menu Độc Giả -->
+          <nav class="hidden md:flex items-center gap-1">
+            <button onclick="navigateTo('home')" class="nav-btn px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-neutral-900 dark:text-neutral-100 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">Thư Viện</button>
+            <button onclick="navigateTo('ocr')" class="nav-btn px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-neutral-900 dark:text-neutral-100 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1">
+              <i data-lucide="scan-text" class="w-3.5 h-3.5 text-neutral-900 dark:text-neutral-100"></i> Quét Chữ OCR
+            </button>
+            <button id="nav-history-btn" onclick="navigateTo('history')" class="nav-btn px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-neutral-900 dark:text-neutral-100 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">Tủ Sách</button>
+            <!-- Nút Quản Trị (Chỉ hiển thị khi là Admin) -->
+            <button id="nav-admin-link" onclick="navigateTo('admin')" class="hidden px-3 py-1.5 rounded-md text-xs font-medium bg-neutral-100 dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-200 dark:hover:bg-neutral-800 transition flex items-center gap-1">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Quản Trị
+            </button>
+          </nav>
+
+          <!-- Nút Chuyển Đổi Dark / Light Mode -->
+          <button 
+            id="theme-toggle-btn" 
+            onclick="toggleTheme()" 
+            class="w-9 h-9 rounded-md border border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center transition shrink-0" 
+            title="Chuyển chế độ Sáng / Tối"
+          >
+            <span id="theme-icon-container" class="flex items-center justify-center"></span>
+          </button>
+
+          <!-- Khung Người Dùng & Đăng Nhập -->
+          <div id="auth-section" class="flex items-center gap-2">
+            <!-- Nút Đăng nhập khi chưa đăng nhập -->
+            <button 
+              id="login-btn-header" 
+              onclick="openAuthModal('login')" 
+              class="px-3 py-1.5 rounded-md text-xs font-semibold bg-black hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 shadow-sm transition flex items-center gap-1.5"
+            >
+              <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Đăng nhập
+            </button>
+
+            <!-- Dropdown khi đã đăng nhập -->
+            <div id="user-profile-menu" class="hidden relative">
+              <button onclick="toggleUserDropdown()" class="flex items-center gap-2 pl-2 pr-2.5 py-1 rounded-md border border-neutral-200 dark:border-neutral-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-xs">
+                <img id="user-avatar-img" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100" class="w-6 h-6 rounded-full object-cover border border-slate-300 dark:border-slate-600" alt="avatar">
+                <span id="user-display-name" class="font-medium max-w-[120px] truncate">Độc giả</span>
+                <span id="user-role-badge" class="hidden text-[10px] px-1 py-0.2 rounded bg-neutral-200 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100 font-mono">Admin</span>
+                <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
+              </button>
+
+              <div id="user-dropdown-panel" class="hidden absolute right-0 top-full mt-1.5 w-48 bg-white dark:bg-slate-800 rounded-md shadow-lg border border-neutral-200 dark:border-neutral-800 py-1 z-50 text-xs">
+                <div class="px-3 py-2 border-b border-neutral-100 dark:border-neutral-800 text-slate-500 dark:text-slate-400">
+                  <p class="font-medium text-slate-900 dark:text-slate-100" id="user-dropdown-fullname">Độc Giả</p>
+                  <p class="text-[11px] truncate" id="user-dropdown-email">docgia@bookverse.vn</p>
+                </div>
+                <button onclick="navigateTo('history'); toggleUserDropdown()" class="w-full text-left px-3 py-2 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2">
+                  <i data-lucide="bookmark" class="w-3.5 h-3.5 text-neutral-900 dark:text-neutral-100"></i> Tủ sách & Lịch sử
+                </button>
+                <button id="dropdown-admin-opt" onclick="navigateTo('admin'); toggleUserDropdown()" class="hidden w-full text-left px-3 py-2 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 text-neutral-800 dark:text-neutral-200">
+                  <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Trang Quản Trị
+                </button>
+                <div class="border-t border-neutral-100 dark:border-neutral-800"></div>
+                <button onclick="handleLogout()" class="w-full text-left px-3 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center gap-2">
+                  <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Đăng xuất
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       2. KHU VỰC NỘI DUNG CHÍNH (MAIN VIEW CONTAINER)
+       ========================================================================= -->
+  <main class="flex-1">
+
+    <!-- VIEW A: THƯ VIỆN SÁCH (HOME / CATALOG) -->
+    <section id="view-home" class="py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        
+        <!-- Banner Thư Viện Nhẹ Nhàng Tự Nhiên -->
+        <div class="bg-neutral-900 dark:bg-neutral-950 rounded-xl p-6 sm:p-8 text-white border border-neutral-800 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl text-center md:text-left">
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Khám Phá Tri Thức & Trải Nghiệm Đọc Sách Chân Thực</h1>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Khám phá văn học Việt Nam, tiểu thuyết nước ngoài, truyện thiếu nhi, sách khoa học và kỹ năng sống. Bạn có thể nghe từng chương hoặc dùng OCR để trích xuất chữ từ ảnh.
+            </p>
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2">
+              <a href="#books-catalog-section" class="px-4 py-2 rounded-md bg-white text-slate-900 text-xs font-semibold hover:bg-slate-100 transition flex items-center gap-1.5 shadow">
+                <i data-lucide="compass" class="w-3.5 h-3.5 text-neutral-900 dark:text-neutral-100"></i> Xem danh sách sách
+              </a>
+              <button onclick="navigateTo('ocr')" class="px-4 py-2 rounded-md bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-semibold transition flex items-center gap-1.5 border border-neutral-700">
+                <i data-lucide="scan-text" class="w-3.5 h-3.5"></i> Dùng thử Quét Chữ OCR
+              </button>
+            </div>
+          </div>
+          <div class="shrink-0 flex items-center gap-4">
+            <div class="text-center p-3 rounded-lg bg-white/10 backdrop-blur border border-white/10">
+              <div class="text-2xl font-bold font-mono" id="stat-total-books-hero">–</div>
+              <div class="text-[11px] text-slate-300">Tác phẩm chọn lọc</div>
+            </div>
+            <div class="text-center p-3 rounded-lg bg-white/10 backdrop-blur border border-white/10">
+              <div class="text-2xl font-bold font-mono" id="stat-total-categories-hero">–</div>
+              <div class="text-[11px] text-slate-300">Thể loại phong phú</div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Bộ Lọc Thể Loại (Category Filter Pills) -->
+        <div id="books-catalog-section" class="space-y-4">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-2 border-b border-neutral-200 dark:border-neutral-800">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">Kho Sách</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Chọn thể loại để tìm sách bạn muốn đọc.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="text-slate-500">Sắp xếp:</span>
+              <select id="catalog-sort-select" onchange="renderCatalogGrid()" class="bg-white dark:bg-slate-800 border border-neutral-200 dark:border-neutral-800 rounded-md px-2.5 py-1 text-xs text-slate-700 dark:text-slate-200">
+                <option value="default">Mặc định</option>
+                <option value="reads">Được đọc nhiều nhất</option>
+                <option value="rating">Đánh giá cao nhất</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Các nút phân loại thể loại -->
+          <div class="flex flex-wrap items-center gap-2" id="category-filter-buttons">
+          </div>
+        </div>
+
+        <!-- Lưới Sách (Books Grid) -->
+        <div id="books-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+          <!-- Render động qua JavaScript -->
+        </div>
+
+      </div>
+    </section>
+
+    <!-- VIEW B: QUÉT CHỮ OCR STUDIO (CHUẨN XÁC, GIAO DIỆN GỌN GÀNG) -->
+    <section id="view-ocr" class="hidden py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        
+        <!-- Header OCR -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-200 dark:border-neutral-800">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              <i data-lucide="scan-text" class="w-6 h-6 text-neutral-900 dark:text-neutral-100"></i> Công Cụ Quét Chữ OCR Trực Tuyến
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Nhận diện ký tự quang học từ ảnh chụp tài liệu, sách in hoặc ghi chú với độ chính xác cao.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="file" id="ocr-file-input" accept="image/*" class="hidden" onchange="handleImageFileUpload(event)">
+            <button onclick="document.getElementById('ocr-file-input').click()" class="px-3.5 py-1.5 rounded-md bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold flex items-center gap-1.5 transition shadow">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Tải ảnh từ máy
+            </button>
+            <button type="button" onclick="resetOcr()" class="px-3 py-1.5 rounded-md border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-medium flex items-center gap-1 transition" title="Xóa ảnh, vùng chọn và kết quả OCR">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Đặt lại
+            </button>
+          </div>
+        </div>
+
+        <!-- Khu vực quét 2 Cột song song rộng rãi -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          <!-- Cột Trái: Trình xem ảnh và Vùng chọn Crop Box -->
+          <div class="bg-white dark:bg-[#111827] border border-neutral-200 dark:border-[#1e293b] rounded-lg p-4 space-y-4 shadow-sm">
+            <div class="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-800">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <i data-lucide="image" class="w-4 h-4"></i> Khung Hình Ảnh Quét
+              </span>
+              <span class="text-[11px] text-slate-400" id="ocr-image-info">Chưa chọn ảnh</span>
+            </div>
+
+            <!-- Khung Canvas Ảnh (Hỗ trợ kéo chuột để vẽ Box Crop) -->
+            <div class="relative w-full min-h-[380px] max-h-[520px] bg-neutral-100 dark:bg-[#0b0f17] rounded-md border-2 border-dashed border-neutral-300 dark:border-neutral-700 flex items-center justify-center overflow-hidden select-none cursor-crosshair" id="ocr-canvas-container">
+              <!-- Placeholder khi chưa có ảnh -->
+              <div id="ocr-empty-placeholder" class="text-center p-8 space-y-2 pointer-events-none">
+                <div class="w-12 h-12 mx-auto rounded-full bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center text-neutral-600 dark:text-neutral-400">
+                  <i data-lucide="image-plus" class="w-6 h-6"></i>
+                </div>
+                <div class="text-xs font-semibold text-neutral-800 dark:text-neutral-200">Kéo thả hoặc tải ảnh trang sách lên đây</div>
+                <div class="text-[11px] text-neutral-500">Hỗ trợ định dạng JPG, PNG, WEBP, BMP</div>
+              </div>
+
+              <!-- Thẻ ảnh (khi đã tải) -->
+              <img id="ocr-preview-img" src="" alt="Ảnh quét OCR" draggable="false" class="hidden max-w-full max-h-[500px] object-contain transition-opacity duration-200 select-none">
+              <div id="ocr-crop-overlay" class="ocr-crop-box hidden"></div>
+            </div>
+
+            <!-- Thanh Điều Khiển Ngôn Ngữ & Vùng Chọn -->
+            <div class="space-y-3 pt-2">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-1.5 text-neutral-600 dark:text-neutral-400" id="ocr-crop-hint">
+                  <i data-lucide="mouse-pointer" class="w-3.5 h-3.5"></i>
+                  <span>Kéo giữ chuột trên ảnh để khoanh vùng chữ, hoặc quét toàn bộ</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <label class="text-neutral-500 font-medium">Ngôn ngữ:</label>
+                  <select id="ocr-lang-select" class="bg-neutral-50 dark:bg-[#0b0f17] border border-neutral-300 dark:border-neutral-700 rounded px-2.5 py-1 text-xs font-medium text-neutral-800 dark:text-neutral-200">
+                    <option value="vie" selected>Tiếng Việt</option>
+                    <option value="eng">Tiếng Anh</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="pt-1">
+                <button id="ocr-run-btn" onclick="executeOcrScan()" class="w-full py-2.5 rounded-md bg-black hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs shadow transition flex items-center justify-center gap-2">
+                  <i data-lucide="play" class="w-4 h-4"></i> <span id="ocr-run-label">Quét Toàn Bộ Trang Sách</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cột Phải: Kết Quả Trích Xuất & Dịch Thuật -->
+          <div class="bg-white dark:bg-[#111827] border border-neutral-200 dark:border-[#1e293b] rounded-lg p-4 space-y-4 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-800">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <i data-lucide="file-check" class="w-4 h-4"></i> Văn Bản Nhận Diện
+              </span>
+              <!-- Tabs chuyển đổi giữa Văn bản gốc và Bản dịch -->
+              <div class="flex items-center gap-2">
+                <button id="ocr-tab-original" onclick="switchOcrViewTab('original')" class="px-2.5 py-1 rounded text-xs font-bold bg-black text-white dark:bg-white dark:text-black transition">
+                  Văn Bản Gốc
+                </button>
+                <button id="ocr-tab-translated" onclick="switchOcrViewTab('translated')" class="px-2.5 py-1 rounded text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition flex items-center gap-1">
+                  <i data-lucide="languages" class="w-3.5 h-3.5"></i> Bản Dịch Tiếng Việt
+                </button>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <span id="ocr-status-badge" class="px-2 py-0.5 rounded font-mono text-[11px] bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Sẵn sàng</span>
+              </div>
+            </div>
+
+            <!-- Thống kê kết quả -->
+            <div class="grid grid-cols-4 gap-2 text-center text-xs">
+              <div class="p-2 rounded bg-neutral-50 dark:bg-[#0b0f17] border border-neutral-200 dark:border-neutral-800">
+                <div class="font-bold text-slate-800 dark:text-slate-200" id="ocr-stat-conf">--</div>
+                <div class="text-[10px] text-slate-400">Độ tin cậy</div>
+              </div>
+              <div class="p-2 rounded bg-neutral-50 dark:bg-[#0b0f17] border border-neutral-200 dark:border-neutral-800">
+                <div class="font-bold text-slate-800 dark:text-slate-200" id="ocr-stat-words">0</div>
+                <div class="text-[10px] text-slate-400">Số từ</div>
+              </div>
+              <div class="p-2 rounded bg-neutral-50 dark:bg-[#0b0f17] border border-neutral-200 dark:border-neutral-800">
+                <div class="font-bold text-slate-800 dark:text-slate-200" id="ocr-stat-chars">0</div>
+                <div class="text-[10px] text-slate-400">Ký tự</div>
+              </div>
+              <div class="p-2 rounded bg-neutral-50 dark:bg-[#0b0f17] border border-neutral-200 dark:border-neutral-800">
+                <div class="font-bold text-slate-800 dark:text-slate-200" id="ocr-stat-time">~0ms</div>
+                <div class="text-[10px] text-slate-400">Thời gian</div>
+              </div>
+            </div>
+
+            <!-- Vùng Textarea Hiển Thị Văn Bản Toàn Diện -->
+            <div class="flex-1 flex flex-col min-h-[300px]">
+              <!-- Khung Văn Bản Gốc -->
+              <textarea 
+                id="ocr-result-text" 
+                class="w-full flex-1 p-3.5 bg-neutral-50 dark:bg-[#0b0f17] border border-neutral-200 dark:border-neutral-800 rounded-md text-sm text-slate-800 dark:text-slate-100 leading-relaxed font-serif focus:outline-none focus:border-black dark:focus:border-white resize-none"
+                placeholder="Nội dung văn bản nhận diện được từ trang sách sẽ hiển thị đầy đủ tại đây..."
+              ></textarea>
+
+              <!-- Khung Bản Dịch Tiếng Việt (Ẩn mặc định) -->
+              <textarea 
+                id="ocr-translated-text" 
+                class="hidden w-full flex-1 p-3.5 bg-neutral-50 dark:bg-[#0b0f17] border border-neutral-200 dark:border-neutral-800 rounded-md text-sm text-neutral-900 dark:text-neutral-100 leading-relaxed font-serif focus:outline-none focus:border-black dark:focus:border-white resize-none"
+                placeholder="Nhấn nút 'Dịch sang Tiếng Việt' bên dưới để đọc bản dịch trôi chảy của trang sách này..."
+              ></textarea>
+            </div>
+
+            <div id="ai-preview" class="hidden space-y-2">
+              <label for="ai-corrected" class="text-xs font-semibold">Bản AI đề xuất · Kiểm tra tên riêng và số liệu trước khi dùng</label>
+              <textarea id="ai-corrected" rows="7" class="block w-full p-3 border rounded-lg bg-transparent text-sm dark:border-neutral-700 font-serif"></textarea>
+              <div class="flex gap-2 text-xs">
+                <button id="ai-apply" class="px-3 py-2 rounded bg-black text-white dark:bg-white dark:text-black">Dùng bản sửa</button>
+                <button id="ai-discard" class="px-3 py-2 border rounded dark:border-neutral-700">Giữ bản gốc</button>
+              </div>
+            </div>
+            <p id="ai-ocr-status" class="text-xs text-neutral-500 dark:text-neutral-400" role="status"></p>
+            <!-- Các Nút Thao Tác Văn Bản & Dịch Thuật -->
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-neutral-100 dark:border-neutral-800">
+              <button type="button" id="ai-correct" class="px-3 py-1.5 rounded-md border dark:border-neutral-700 text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> <span id="ai-correct-label">AI sửa OCR</span>
+              </button>
+              <button type="button" id="ai-undo" class="hidden underline text-xs">Khôi phục bản gốc</button>
+              <button type="button" id="ocr-translate-btn" onclick="translateOcrTextToVietnamese()" class="px-3.5 py-1.5 rounded-md bg-black hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                <i data-lucide="languages" class="w-3.5 h-3.5"></i> Dịch sang Tiếng Việt
+              </button>
+              <button type="button" onclick="copyOcrText()" class="px-3 py-1.5 rounded-md border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-medium flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Sao chép
+              </button>
+              <button type="button" onclick="downloadOcrText()" class="px-3 py-1.5 rounded-md border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-medium flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải .txt
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- VIEW C: TRÌNH ĐỌC SÁCH CHUYÊN NGHIỆP (READER VIEW) -->
+    <section id="view-reader" class="hidden py-6">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 space-y-4">
+        
+        <!-- Thanh Điều Khiển Đầu Đọc Sách -->
+        <div class="bg-white dark:bg-slate-800 border border-neutral-200 dark:border-neutral-800 rounded-lg p-3 sm:p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button onclick="returnFromReader()" class="p-1.5 rounded-md border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 transition" title="Quay lại">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <div>
+              <h2 id="reader-book-title" class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 truncate max-w-xs sm:max-w-md">Tên Tác Phẩm Đang Đọc</h2>
+              <p id="reader-book-author" class="text-xs text-slate-500 dark:text-slate-400">Tác giả</p>
+            </div>
+          </div>
+
+          <!-- Bộ Nút Tùy Chỉnh Đọc Sách (Cỡ chữ, Nền sáng/sepia/tối, Chọn chương) -->
+          <div class="flex items-center gap-2">
+            <!-- Chọn Chương Dropdown -->
+            <select id="reader-chapter-select" onchange="switchReaderChapter(parseInt(this.value, 10))" class="bg-slate-100 dark:bg-slate-900 border border-neutral-200 dark:border-neutral-800 rounded-md px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200 font-medium">
+              <!-- Render danh sách chương -->
+            </select>
+
+            <!-- Chỉnh cỡ chữ -->
+            <div class="flex items-center border border-neutral-200 dark:border-neutral-800 rounded-md overflow-hidden bg-slate-50 dark:bg-slate-900 text-xs">
+              <button onclick="changeReaderFontSize(-2)" class="px-2 py-1.5 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold" title="Giảm cỡ chữ">A-</button>
+              <button onclick="changeReaderFontSize(2)" class="px-2 py-1.5 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold" title="Tăng cỡ chữ">A+</button>
+            </div>
+
+            <!-- Tông màu trang đọc (Trắng / Sepia Giấy Vàng / Tối) -->
+            <div class="flex items-center border border-neutral-200 dark:border-neutral-800 rounded-md overflow-hidden text-xs">
+              <button onclick="setReaderTheme('white')" class="px-2 py-1.5 bg-white text-slate-800 hover:bg-slate-100" title="Nền trắng">Sáng</button>
+              <button onclick="setReaderTheme('sepia')" class="px-2 py-1.5 bg-[#FAF6EB] text-[#382D1D] hover:bg-[#F2ECD8]" title="Nền giấy Sepia">Sepia</button>
+              <button onclick="setReaderTheme('dark')" class="px-2 py-1.5 bg-black text-white hover:bg-neutral-900" title="Nền tối">Tối</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Khung Nội Dung Chương Đang Đọc -->
+        <article id="reader-content-box" class="bg-white dark:bg-[#111827] text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-[#1e293b] rounded-xl p-6 sm:p-10 shadow-sm transition-colors duration-150 min-h-[500px]">
+          <div class="border-b border-neutral-200 dark:border-neutral-800 pb-4 mb-6">
+            <span class="text-xs font-semibold uppercase tracking-wider text-neutral-500 font-mono" id="reader-chapter-badge">Chương 1</span>
+            <h1 class="text-xl sm:text-2xl font-bold mt-1 text-neutral-900 dark:text-neutral-100" id="reader-chapter-title">Tiêu đề chương</h1>
+          </div>
+
+          <div class="flex items-center flex-wrap gap-2 text-xs mb-6">
+            <button id="voice-play" class="flex gap-2 items-center border border-current rounded-lg font-semibold px-3 py-2">
+              <i data-lucide="headphones" class="w-4 h-4"></i><span>Nghe chương</span>
+            </button>
+            <button id="voice-stop" class="hidden border border-current rounded-lg px-3 py-2">Dừng</button>
+            <select aria-label="Tốc độ đọc" id="voice-rate" class="bg-transparent border border-current rounded-lg py-2 px-2">
+              <option value="0.75">0,75×</option><option value="1" selected>1×</option>
+              <option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option>
+            </select>
+            <span id="voice-status" role="status" class="opacity-80">Giọng AI tiếng Việt</span>
+          </div>
+          <!-- Nội dung văn bản chương -->
+          <div id="reader-body-text" class="book-font text-base sm:text-lg leading-relaxed space-y-4 text-neutral-800 dark:text-neutral-200 select-text">
+            <!-- Nội dung văn bản chương -->
+          </div>
+
+          <!-- Hình minh họa -->
+          <div id="reader-comic-images" class="hidden mt-6 space-y-4">
+            <!-- Render tranh comic -->
+          </div>
+        </article>
+
+        <!-- Thanh Điều Hướng Chuyển Chương Cuối Trang -->
+        <div class="flex items-center justify-between gap-4 py-4">
+          <button id="reader-prev-btn" onclick="prevChapter()" class="px-4 py-2 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-2 transition">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i> Chương trước
+          </button>
+          
+          <button onclick="toggleBookmarkCurrentBook()" id="reader-bookmark-btn" class="px-3 py-2 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-medium flex items-center gap-1.5 transition">
+            <i data-lucide="bookmark" class="w-4 h-4 text-neutral-900 dark:text-neutral-100"></i> Lưu vào tủ sách
+          </button>
+
+          <button id="reader-next-btn" onclick="nextChapter()" class="px-4 py-2 rounded-md bg-black hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold flex items-center gap-2 transition shadow">
+            Chương tiếp <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- VIEW D: TỦ SÁCH CÁ NHÂN & LỊCH SỬ ĐỌC (HISTORY & BOOKMARKS) -->
+    <section id="view-history" class="hidden py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <i data-lucide="bookmark-check" class="w-6 h-6 text-neutral-900 dark:text-neutral-100"></i> Tủ Sách Cá Nhân & Lịch Sử Đọc
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Theo dõi các tác phẩm bạn đã đánh dấu yêu thích và tiếp tục đọc các chương còn dở dang.
+          </p>
+        </div>
+
+        <!-- 2 Mục: Lịch Sử Đọc Tiếp & Tủ Sách Yêu Thích -->
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-base font-bold text-slate-800 dark:text-slate-200 pb-2 border-b border-neutral-200 dark:border-neutral-800">
+              Tiếp tục đọc gần đây
+            </h2>
+            <div id="history-books-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4">
+              <!-- Render lịch sử đọc -->
+            </div>
+          </div>
+
+          <div>
+            <h2 class="text-base font-bold text-slate-800 dark:text-slate-200 pb-2 border-b border-neutral-200 dark:border-neutral-800">
+              Sách đã đánh dấu trong tủ sách
+            </h2>
+            <div id="bookmarks-books-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+              <!-- Render bookmarks nằm ngang -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- VIEW E: TRANG BẢNG ĐIỀU KHIỂN QUẢN TRỊ (ADMIN DASHBOARD) -->
+    <section id="view-admin" class="hidden py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        
+        <!-- Header Quản Trị -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-200 dark:border-neutral-800">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-neutral-200 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100 font-mono">Khu Vực Phân Quyền</span>
+              <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100">Bảng Quản Trị Hệ Thống</h1>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Quản lý kho sách, biên soạn nội dung các chương, quản lý độc giả và dữ liệu tìm kiếm Meilisearch.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openAdminReviews()" class="px-3 py-1.5 rounded-md border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="messages-square" class="w-4 h-4"></i> Quản lý đánh giá
+            </button>
+            <button onclick="triggerMeiliReindex()" title="Cập nhật danh sách tìm kiếm từ kho sách. Sách thêm, sửa và xóa được tự động đồng bộ." class="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-neutral-900 dark:text-neutral-100"></i> Đồng bộ Meilisearch
+            </button>
+            <button onclick="openBookModalForCreate()" class="px-3 py-1.5 rounded-md bg-black hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold flex items-center gap-1.5 transition shadow">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm Sách Mới
+            </button>
+          </div>
+        </div>
+
+        <!-- Thống Kê Tổng Quan -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-white dark:bg-slate-800 border border-neutral-200 dark:border-neutral-800 rounded-lg p-4">
+            <div class="text-slate-500 dark:text-slate-400 text-xs">Tổng số tác phẩm</div>
+            <div class="text-2xl font-bold font-mono mt-1" id="admin-stat-books">10</div>
+          </div>
+          <div class="bg-white dark:bg-slate-800 border border-neutral-200 dark:border-neutral-800 rounded-lg p-4">
+            <div class="text-slate-500 dark:text-slate-400 text-xs">Tổng thể loại</div>
+            <div class="text-2xl font-bold font-mono mt-1" id="admin-stat-cats">5</div>
+          </div>
+          <div class="bg-white dark:bg-slate-800 border border-neutral-200 dark:border-neutral-800 rounded-lg p-4">
+            <div class="text-slate-500 dark:text-slate-400 text-xs">Tổng lượt đọc</div>
+            <div class="text-2xl font-bold font-mono mt-1" id="admin-stat-reads">0</div>
+          </div>
+          <div class="bg-white dark:bg-slate-800 border border-neutral-200 dark:border-neutral-800 rounded-lg p-4">
+            <div class="text-slate-500 dark:text-slate-400 text-xs">Lượt quét OCR</div>
+            <div class="text-2xl font-bold font-mono mt-1" id="admin-stat-ocr">0</div>
+          </div>
+        </div>
+
+        <!-- Bảng Quản Lý Danh Sách Sách -->
+        <div class="bg-white dark:bg-slate-800 border border-neutral-200 dark:border-neutral-800 rounded-lg overflow-hidden shadow-sm">
+          <div class="p-4 border-b border-neutral-200 dark:border-neutral-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <h2 class="text-sm font-bold text-slate-800 dark:text-slate-200">Danh Sách Sách Trong Cơ Sở Dữ Liệu</h2>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <input type="text" id="admin-search-input" oninput="filterAdminBooks(this.value)" placeholder="Tìm mã hoặc tên sách..." class="px-3 py-1.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-slate-50 dark:bg-slate-900 text-xs w-full sm:w-60">
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-50 dark:bg-slate-850 text-slate-500 dark:text-slate-400 border-b border-neutral-200 dark:border-neutral-800">
+                <tr>
+                  <th class="py-3 px-4">Mã</th>
+                  <th class="py-3 px-4">Tác Phẩm</th>
+                  <th class="py-3 px-4">Tác Giả</th>
+                  <th class="py-3 px-4">Thể Loại</th>
+                  <th class="py-3 px-4">Số Chương</th>
+                  <th class="py-3 px-4">Lượt Đọc</th>
+                  <th class="py-3 px-4 text-right">Thao Tác</th>
+                </tr>
+              </thead>
+              <tbody id="admin-books-table-body" class="divide-y divide-slate-100 dark:divide-slate-700 text-slate-700 dark:text-slate-300">
+                <!-- Render sách quản trị -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- VIEW F: CHI TIẾT SÁCH (TOÀN TRANG RIÊNG, KHÔNG DÙNG POPUP, ĐẦY ĐỦ THÔNG TIN, FORM ĐÁNH GIÁ & GỢI Ý SÁCH) -->
+    <section id="view-book-detail" class="hidden py-8">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        
+        <!-- Nút Trở Về & Nút Thao Tác -->
+        <div class="flex items-center justify-between">
+          <button onclick="navigateTo('home')" class="px-3.5 py-1.5 rounded-md border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> Trở về Thư Viện
+          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleBookmarkFromDetailPage()" id="detail-bookmark-btn" class="px-3.5 py-1.5 rounded-md border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="bookmark" class="w-4 h-4" id="detail-bookmark-icon"></i> <span id="detail-bookmark-text">Thêm vào tủ sách</span>
+            </button>
+            <button id="detail-read-btn" onclick="readFromDetailFirstChapter()" class="px-4 py-1.5 rounded-md bg-black hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold flex items-center gap-1.5 shadow transition">
+              <i data-lucide="book-open" class="w-4 h-4"></i> Đọc Sách Ngay
+            </button>
+          </div>
+        </div>
+
+        <!-- Khung Thông Tin Chi Tiết Tác Phẩm -->
+        <div class="bg-white dark:bg-[#111827] border border-neutral-200 dark:border-[#1e293b] rounded-xl p-6 shadow-sm">
+          <div class="flex flex-col md:flex-row gap-6">
+            <!-- Bìa Sách -->
+            <div class="shrink-0 flex flex-col items-center">
+              <img id="detail-book-cover" src="" alt="Bìa sách" class="w-48 h-64 object-cover rounded-lg shadow-lg border border-neutral-200 dark:border-neutral-800">
+              <div class="flex items-center gap-3 text-xs text-neutral-500 mt-3">
+                <span class="flex items-center gap-1 text-neutral-900 dark:text-neutral-100 font-bold">⭐ <span id="detail-book-rating">4.9</span></span>
+                <span>•</span>
+                <span><strong id="detail-book-reads">12.5k</strong> lượt đọc</span>
+              </div>
+            </div>
+
+            <!-- Bảng Thông Tin Đầy Đủ: Giới thiệu, Tác giả, Năm sáng tác, Năm xuất bản, Nhà xuất bản, Thể loại -->
+            <div class="flex-1 space-y-4">
+              <div>
+                <span id="detail-book-category" class="inline-block px-2.5 py-0.5 rounded text-[11px] font-bold bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700 font-mono">
+                  Thể loại
+                </span>
+                <h1 id="detail-book-title" class="text-2xl sm:text-3xl font-bold mt-2 text-neutral-900 dark:text-neutral-100">
+                  Tên Tác Phẩm
+                </h1>
+              </div>
+
+              <!-- Lưới Thông Số Sách (Metadata) -->
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3.5 bg-neutral-50 dark:bg-[#0b0f17] border border-neutral-200 dark:border-[#1e293b] rounded-lg text-xs">
+                <div>
+                  <div class="text-neutral-500 dark:text-neutral-400">Tác giả:</div>
+                  <div class="font-bold text-neutral-900 dark:text-neutral-100 mt-0.5" id="detail-book-author">Đang tải...</div>
+                </div>
+                <div>
+                  <div class="text-neutral-500 dark:text-neutral-400">Năm sáng tác:</div>
+                  <div class="font-bold text-neutral-900 dark:text-neutral-100 mt-0.5" id="detail-book-compose-year">Đang tải...</div>
+                </div>
+                <div>
+                  <div class="text-neutral-500 dark:text-neutral-400">Năm xuất bản:</div>
+                  <div class="font-bold text-neutral-900 dark:text-neutral-100 mt-0.5" id="detail-book-publish-year">Đang tải...</div>
+                </div>
+                <div>
+                  <div class="text-neutral-500 dark:text-neutral-400">Nhà xuất bản:</div>
+                  <div class="font-bold text-neutral-900 dark:text-neutral-100 mt-0.5" id="detail-book-publisher">Đang tải...</div>
+                </div>
+                <div>
+                  <div class="text-neutral-500 dark:text-neutral-400">Thể loại:</div>
+                  <div class="font-bold text-neutral-900 dark:text-neutral-100 mt-0.5" id="detail-book-genre">Đang tải...</div>
+                </div>
+                <div>
+                  <div class="text-neutral-500 dark:text-neutral-400">Số chương:</div>
+                  <div class="font-bold text-neutral-900 dark:text-neutral-100 mt-0.5" id="detail-chapter-count"></div>
+                </div>
+              </div>
+
+              <!-- Phần Giới thiệu tác phẩm -->
+              <div class="space-y-1.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Giới thiệu tác phẩm:</h3>
+                <p id="detail-book-description" class="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed font-serif">
+                  Nội dung tóm tắt...
+                </p>
+              </div>
+
+              <!-- Danh Sách Các Chương (Click đọc ngay) -->
+              <div class="space-y-2 pt-2 border-t border-neutral-100 dark:border-neutral-800">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-neutral-900 dark:text-neutral-100">Mục lục các chương đọc:</span>
+                  <span class="text-neutral-500">Bấm vào chương để bắt đầu đọc</span>
+                </div>
+                <div id="detail-chapters-list" class="space-y-2">
+                  <!-- Render 3 chương -->
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- KHU VỰC ĐÁNH GIÁ (REVIEW) CỦA ĐỘC GIẢ -->
+        <div class="bg-white dark:bg-[#111827] border border-neutral-200 dark:border-[#1e293b] rounded-xl p-6 shadow-sm space-y-6">
+          <div class="border-b border-neutral-200 dark:border-[#1e293b] pb-3 flex items-center justify-between">
+            <h2 class="text-base font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
+              <i data-lucide="message-square-text" class="w-4 h-4"></i> Đánh Giá & Nhận Xét Từ Độc Giả
+            </h2>
+            <span class="text-xs text-neutral-500 font-mono" id="detail-reviews-count">0 nhận xét</span>
+          </div>
+
+          <!-- Form Nhập Đánh Giá: Tên, SĐT, Đánh Giá, Nút Gửi -->
+          <form id="book-review-form" onsubmit="handleReviewSubmit(event)" class="bg-neutral-50 dark:bg-[#0b0f17] border border-neutral-200 dark:border-[#1e293b] rounded-lg p-4 space-y-3">
+            <div class="text-xs font-bold text-neutral-800 dark:text-neutral-200">Gửi nhận xét của bạn về tác phẩm này:</div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="space-y-1">
+                <label class="text-xs text-neutral-600 dark:text-neutral-400">Tên của bạn (*):</label>
+                <input type="text" id="review-name-input" required placeholder="Nguyễn Văn A" class="w-full px-3 py-2 bg-white dark:bg-[#111827] border border-neutral-300 dark:border-[#1e293b] rounded-md text-xs focus:outline-none focus:border-black dark:focus:border-white">
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs text-neutral-600 dark:text-neutral-400">Số điện thoại (*):</label>
+                <input type="tel" id="review-phone-input" required placeholder="0912345678" class="w-full px-3 py-2 bg-white dark:bg-[#111827] border border-neutral-300 dark:border-[#1e293b] rounded-md text-xs focus:outline-none focus:border-black dark:focus:border-white">
+              </div>
+              <div class="space-y-1">
+                <label class="text-xs text-neutral-600 dark:text-neutral-400">Đánh giá số sao:</label>
+                <select id="review-rating-select" class="w-full px-3 py-2 bg-white dark:bg-[#111827] border border-neutral-300 dark:border-[#1e293b] rounded-md text-xs font-bold focus:outline-none focus:border-black dark:focus:border-white">
+                  <option value="5" selected>⭐⭐⭐⭐⭐ (5 sao - Tuyệt phẩm)</option>
+                  <option value="4">⭐⭐⭐⭐ (4 sao - Rất hay)</option>
+                  <option value="3">⭐⭐⭐ (3 sao - Tốt)</option>
+                  <option value="2">⭐⭐ (2 sao - Bình thường)</option>
+                  <option value="1">⭐ (1 sao - Chưa đạt)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-xs text-neutral-600 dark:text-neutral-400">Nội dung đánh giá (*):</label>
+              <textarea id="review-comment-input" required maxlength="2000" rows="2" placeholder="Chia sẻ cảm nhận, góc nhìn của bạn về tác phẩm này..." class="w-full px-3 py-2 bg-white dark:bg-[#111827] border border-neutral-300 dark:border-[#1e293b] rounded-md text-xs focus:outline-none focus:border-black dark:focus:border-white resize-none"></textarea>
+              <p class="text-xs text-neutral-500 dark:text-neutral-400">AI kiểm tra trước khi đăng. Mỗi lần gửi cho cùng một sách cách nhau ít nhất 30 giây.</p>
+              <p id="review-feedback" role="status" class="text-xs font-medium"></p>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" id="review-submit-btn" class="px-5 py-2 rounded-md bg-black hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold shadow transition flex items-center gap-1.5">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i> Gửi Đánh Giá
+              </button>
+            </div>
+          </form>
+
+          <!-- Danh Sách Các Đánh Giá Hiện Có -->
+          <div id="detail-reviews-list" class="space-y-3">
+            <!-- Render danh sách đánh giá -->
+          </div>
+        </div>
+
+        <!-- MỤC GỢI Ý SÁCH LIÊN QUAN (RECOMMENDATIONS) -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-2 border-b border-neutral-200 dark:border-[#1e293b]">
+            <h2 class="text-base font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i> Gợi Ý Sách Cùng Thể Loại & Tương Tự
+            </h2>
+            <span class="text-xs text-neutral-400">Các tác phẩm đặc sắc bạn có thể thích</span>
+          </div>
+
+          <!-- Lưới sách gợi ý -->
+          <div id="detail-related-books" class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <!-- Render sách gợi ý -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       4. MODAL ĐĂNG NHẬP / ĐĂNG KÝ VỚI PHÂN QUYỀN RÕ RÀNG
+       ========================================================================= -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#111827] rounded-xl shadow-2xl border border-neutral-200 dark:border-[#1e293b] max-w-md w-full modal-fade-in text-neutral-900 dark:text-neutral-100">
+      <div class="p-6 space-y-5">
+        
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold" id="auth-modal-title">Đăng Nhập Tài Khoản</h2>
+          <button type="button" onclick="closeAuthModal()" class="p-1 rounded-md text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Tài khoản có sẵn để thử nghiệm -->
+        <div class="bg-neutral-50 dark:bg-[#0b0f17] border border-neutral-200 dark:border-[#1e293b] rounded-lg p-3 space-y-2">
+          <div class="text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">Tài khoản có sẵn để thử nghiệm:</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="fillDemoAccount('admin')" class="p-2.5 rounded bg-white dark:bg-[#161f30] border border-neutral-300 dark:border-[#27354f] hover:border-black dark:hover:border-white text-left transition">
+              <div class="text-xs font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-1">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Quản Trị (Admin)
+              </div>
+              <div class="text-[10px] text-neutral-500 dark:text-neutral-400 font-mono mt-0.5">admin / admin123</div>
+            </button>
+            <button type="button" onclick="fillDemoAccount('user')" class="p-2.5 rounded bg-white dark:bg-[#161f30] border border-neutral-300 dark:border-[#27354f] hover:border-black dark:hover:border-white text-left transition">
+              <div class="text-xs font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-1">
+                <i data-lucide="user" class="w-3.5 h-3.5"></i> Độc Giả (User)
+              </div>
+              <div class="text-[10px] text-neutral-500 dark:text-neutral-400 font-mono mt-0.5">docgia / 123456</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Form Đăng Nhập / Đăng Ký -->
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+          <div id="auth-fullname-field" class="hidden space-y-1">
+            <label class="text-xs font-medium text-neutral-700 dark:text-neutral-300">Họ và tên:</label>
+            <input type="text" id="auth-fullname-input" placeholder="Nguyễn Văn A" class="w-full px-3 py-2 bg-neutral-50 dark:bg-[#0b0f17] border border-neutral-200 dark:border-[#1e293b] rounded-md text-xs focus:outline-none focus:border-black dark:focus:border-white">
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-medium text-neutral-700 dark:text-neutral-300">Email hoặc Tên tài khoản:</label>
+            <input type="text" id="auth-account-input" required placeholder="admin@bookverse.vn hoặc admin" class="w-full px-3 py-2 bg-neutral-50 dark:bg-[#0b0f17] border border-neutral-200 dark:border-[#1e293b] rounded-md text-xs focus:outline-none focus:border-black dark:focus:border-white">
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-medium text-neutral-700 dark:text-neutral-300">Mật khẩu:</label>
+            <input type="password" id="auth-password-input" required placeholder="••••••••" class="w-full px-3 py-2 bg-neutral-50 dark:bg-[#0b0f17] border border-neutral-200 dark:border-[#1e293b] rounded-md text-xs focus:outline-none focus:border-black dark:focus:border-white">
+          </div>
+
+          <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-md bg-black hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition shadow">
+            Đăng Nhập
+          </button>
+        </form>
+
+        <div class="text-center text-xs text-neutral-500 pt-1">
+          <span id="auth-switch-prompt">Chưa có tài khoản độc giả?</span>
+          <button type="button" onclick="toggleAuthFormMode()" class="text-neutral-900 dark:text-neutral-100 font-bold hover:underline ml-1" id="auth-switch-btn">
+            Đăng ký ngay
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       5. MODAL THÊM / SỬA SÁCH TRANG QUẢN TRỊ
+       ========================================================================= -->
+  <div id="admin-book-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-lg shadow-2xl border border-neutral-200 dark:border-neutral-800 max-w-2xl w-full max-h-[90vh] overflow-y-auto modal-fade-in">
+      <div class="p-6 space-y-4">
+        <div class="flex items-center justify-between pb-2 border-b border-neutral-100 dark:border-neutral-800">
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100" id="admin-book-modal-title">Chỉnh Sửa Tác Phẩm</h2>
+          <button type="button" onclick="closeAdminBookModal()" class="p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <form id="admin-book-form" onsubmit="handleAdminSaveBook(event)" class="space-y-4 text-xs">
+          <input type="hidden" id="admin-book-id">
+          
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label class="font-medium text-slate-700 dark:text-slate-300">Tên tác phẩm:</label>
+              <input type="text" id="admin-book-name" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-neutral-200 dark:border-neutral-800 rounded-md">
+            </div>
+            <div class="space-y-1">
+              <label class="font-medium text-slate-700 dark:text-slate-300">Tác giả:</label>
+              <input type="text" id="admin-book-author" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-neutral-200 dark:border-neutral-800 rounded-md">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label class="font-medium text-slate-700 dark:text-slate-300">Thể loại:</label>
+              <select id="admin-book-category" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-neutral-200 dark:border-neutral-800 rounded-md">
+                <option value="Văn Học Việt Nam">Văn Học Việt Nam</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label for="admin-book-image" class="font-medium text-slate-700 dark:text-slate-300">Ảnh bìa sách:</label>
+              <input type="file" id="admin-book-image" accept="image/jpeg,image/png,image/webp" onchange="previewAdminBookCover(this)" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-neutral-200 dark:border-neutral-800 rounded-md">
+              <p class="text-[11px] text-slate-500">Chọn ảnh JPG, PNG hoặc WebP từ máy, tối đa 5 MB. Khi sửa sách, để trống để giữ ảnh hiện tại.</p>
+              <img id="admin-book-image-preview" alt="Xem trước ảnh bìa sách" class="hidden mt-2 w-24 h-36 rounded-md object-cover border border-neutral-200 dark:border-neutral-800">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="space-y-1">
+              <label class="font-medium text-slate-700 dark:text-slate-300">Năm sáng tác:</label>
+              <input type="text" id="admin-book-compose" placeholder="vd: 1936" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-neutral-200 dark:border-neutral-800 rounded-md">
+            </div>
+            <div class="space-y-1">
+              <label class="font-medium text-slate-700 dark:text-slate-300">Năm xuất bản:</label>
+              <input type="text" id="admin-book-publish" placeholder="vd: 1938" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-neutral-200 dark:border-neutral-800 rounded-md">
+            </div>
+            <div class="space-y-1">
+              <label class="font-medium text-slate-700 dark:text-slate-300">Nhà xuất bản:</label>
+              <input type="text" id="admin-book-publisher" placeholder="vd: Nhà xuất bản Văn Học" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-neutral-200 dark:border-neutral-800 rounded-md">
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="font-medium text-slate-700 dark:text-slate-300">Tóm tắt mô tả:</label>
+            <textarea id="admin-book-desc" rows="2" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-neutral-200 dark:border-neutral-800 rounded-md resize-none"></textarea>
+          </div>
+
+          <!-- Khu Vực Biên Soạn Nội Dung 3 Chương Của Sách -->
+          <div class="border border-neutral-200 dark:border-neutral-800 rounded-lg p-3 bg-slate-50 dark:bg-slate-850 space-y-3">
+            <div class="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-2">
+              <span class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                <i data-lucide="book-open" class="w-4 h-4 text-neutral-900 dark:text-neutral-100"></i> Nội dung các chương sách
+              </span>
+              <div class="flex flex-wrap items-center gap-1" id="admin-chapter-tabs">
+                <button type="button" onclick="switchAdminChapterEditTab(1)" id="admin-tab-ch1" class="px-2.5 py-1 rounded text-[11px] font-bold bg-black text-white dark:bg-white dark:text-black shadow-sm">Chương 1</button>
+                <button type="button" onclick="switchAdminChapterEditTab(2)" id="admin-tab-ch2" class="px-2.5 py-1 rounded text-[11px] font-medium bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-neutral-200 dark:border-neutral-800">Chương 2</button>
+                <button type="button" onclick="switchAdminChapterEditTab(3)" id="admin-tab-ch3" class="px-2.5 py-1 rounded text-[11px] font-medium bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-neutral-200 dark:border-neutral-800">Chương 3</button>
+              </div>
+            </div>
+
+            <!-- Khung sửa từng chương -->
+            <div class="space-y-2">
+              <div class="space-y-1">
+                <label class="font-medium text-slate-700 dark:text-slate-300">Tiêu đề chương <span id="admin-current-edit-ch-num">1</span>:</label>
+                <input type="text" id="admin-ch-title" class="w-full px-3 py-1.5 bg-white dark:bg-slate-900 border border-neutral-200 dark:border-neutral-800 rounded-md">
+              </div>
+              <div class="space-y-1">
+                <label class="font-medium text-slate-700 dark:text-slate-300">Nội dung văn bản chương:</label>
+                <textarea id="admin-ch-content" rows="6" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-neutral-200 dark:border-neutral-800 rounded-md font-serif leading-relaxed select-text" placeholder="Nhập nội dung đầy đủ của chương..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-neutral-100 dark:border-neutral-800">
+            <button type="button" onclick="closeAdminBookModal()" class="px-3.5 py-2 rounded-md border border-neutral-200 dark:border-neutral-800 hover:bg-slate-50 dark:hover:bg-slate-700">Hủy</button>
+            <button type="submit" id="admin-save-btn" class="px-4 py-2 rounded-md bg-black hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold shadow">Lưu Thay Đổi</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       6. FOOTER THANH LỊCH
+       ========================================================================= -->
+  <footer class="mt-auto border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-slate-900 py-6 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-800 dark:text-slate-200">BookVerse</span>
+        <span>• Thư viện đọc sách trực tuyến tự nhiên & Nhận diện ký tự OCR</span>
+      </div>
+      <div>
+        <span>Phiên bản v2.0 • Tích hợp Meilisearch & PostgreSQL</span>
+      </div>
+    </div>
+  </footer>
+
+  <button id="advisor-open" aria-expanded="false" aria-controls="advisor" class="fixed z-40 bottom-5 right-5 flex items-center gap-2 rounded-full px-4 py-3 shadow-lg bg-neutral-900 text-white dark:bg-white dark:text-black text-sm font-semibold border border-neutral-500">
+    <i data-lucide="messages-square" class="w-5 h-5"></i> Tư vấn sách AI
+  </button>
+  <aside id="advisor" aria-label="Tư vấn sách AI" class="hidden fixed z-40 bottom-4 right-4 w-[min(390px,calc(100vw-2rem))] max-h-[85dvh] flex flex-col rounded-2xl border border-neutral-300 dark:border-neutral-700 bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100 shadow-2xl overflow-hidden">
+    <div class="flex gap-2 items-center p-4 border-b dark:border-neutral-700">
+      <i data-lucide="book-open" class="w-5 h-5"></i><h2 class="font-bold text-sm flex-1">Tư vấn sách AI</h2>
+      <button id="advisor-clear" class="text-xs underline">Hỏi lại từ đầu</button>
+      <button id="advisor-close" aria-label="Đóng tư vấn" class="p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <div id="advisor-log" role="log" class="p-4 overflow-y-auto space-y-3 text-sm leading-relaxed min-h-0">
+      <p>Chào bạn! Mình có thể giúp bạn chọn sách, trao đổi về tác phẩm hoặc hướng dẫn dùng BookVerse.</p>
+      <div id="advisor-suggestions" class="flex flex-wrap gap-2 text-xs">
+        <button class="rounded-xl border dark:border-neutral-700 px-3 py-2">Mình muốn giao tiếp tốt hơn</button>
+        <button class="rounded-xl border dark:border-neutral-700 px-3 py-2">Gợi ý truyện trinh thám</button>
+        <button class="rounded-xl border dark:border-neutral-700 px-3 py-2">Sách nào phù hợp với thiếu nhi?</button>
+      </div>
+    </div>
+    <form id="advisor-form" class="p-3 border-t dark:border-neutral-700 flex items-center gap-2">
+      <input id="advisor-input" required maxlength="500" aria-label="Hỏi trợ lý BookVerse" placeholder="Hỏi trợ lý BookVerse…" class="min-w-0 flex-1 bg-transparent rounded-lg px-2 py-2 text-sm">
+      <button type="submit" class="px-4 py-2 text-sm rounded-lg bg-black text-white dark:bg-white dark:text-black disabled:opacity-50">Gửi</button>
+    </form>
+  </aside>
+  <!-- Notification Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- JavaScript Application (Chỉ duy nhất 1 thẻ app.js) -->
+  <script src="/js/app.js?v=88.2"></script>
+  <script src="/js/payments.js?v=3"></script>
+  <script src="/js/ai.js?v=3"></script>
+</body>
+</html>

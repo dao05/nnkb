@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">
+  <title>Đảo của những cánh buồm lá</title>
+  <rect width="600" height="900" fill="#e6efcd"/>
+  <path d="M52 63H121" stroke="#116a65" stroke-width="6"/>
+  <text x="140" y="71" font-family="Arial,sans-serif" font-size="20" font-weight="bold" letter-spacing="4" fill="#0d4641">BOOKVERSE   /   05</text>
+  <g font-family="Times New Roman,serif" font-weight="bold" fill="#0d4641" text-anchor="middle">
+    <text x="300" y="198" font-size="70">Đảo của những</text>
+    <text x="300" y="284" font-size="70">cánh buồm lá</text>
+  </g>
+  <circle cx="300" cy="535" r="192" fill="#f6ba49"/><path d="M0 600Q180 488 302 594T600 557V900H0Z" fill="#4baf9a"/><path d="M292 640V352" stroke="#433727" stroke-width="9"/><path d="M280 365Q40 403 97 590Q240 556 280 365Z" fill="#006052"/><path d="M101 584Q207 491 274 382" stroke="#deebac" stroke-width="4" fill="none"/><path d="M306 400Q505 437 485 583Q328 545 306 400Z" fill="#e15c3a"/><path d="M310 409L477 576" stroke="#ffe2a1" stroke-width="5"/><path d="M80 610Q271 651 510 600Q384 795 143 680Z" fill="#5e3023"/><path d="M0 680Q100 631 255 690T600 666V900H0Z" fill="#0d6964"/><path d="M0 738Q117 682 238 735T600 717V900H0Z" fill="#0a4143"/>
+  <path d="M52 824H548" stroke="#fff6db" stroke-width="2" opacity=".65"/>
+  <text x="300" y="864" font-family="Arial,sans-serif" font-size="20" font-weight="bold" text-anchor="middle" letter-spacing="5" fill="#fff6db">TỦ SÁCH NHỎ</text>
+</svg>

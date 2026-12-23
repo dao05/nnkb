@@ -1,0 +1,162 @@
+/* ==========================================================================
+   BookVerse - Nền Tảng Đọc Sách & OCR Trực Tuyến Tự Nhiên
+   Phong cách thiết kế tinh tế, nhã nhặn, con người tự thiết kế
+   ========================================================================== */
+
+/* Typography & Base */
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.book-font {
+  font-family: 'Merriweather', Georgia, 'Times New Roman', serif;
+}
+
+/* Reader Themes */
+/* Reader Themes - Monochrome Style */
+.reader-theme-white {
+  background-color: #ffffff !important;
+  color: #1e293b !important;
+  color: #111111 !important;
+  color: #111827 !important;
+  border-color: #e5e7eb !important;
+}
+.reader-theme-white * {
+  color: #111827 !important;
+}
+.reader-theme-white span {
+  color: #6b7280 !important;
+}
+
+.reader-theme-sepia {
+  background-color: #faf6eb !important;
+  color: #382d1d !important;
+  background-color: #f5f5f5 !important;
+  color: #1a1a1a !important;
+}
+
+.reader-theme-sepia .reader-card {
+  background-color: #f4ecdc !important;
+  border-color: #e3d6be !important;
+  background-color: #eeeeee !important;
+  border-color: #d4d4d4 !important;
+}
+.reader-theme-sepia * {
+  color: #382d1d !important;
+}
+.reader-theme-sepia span {
+  color: #786242 !important;
+}
+
+.reader-theme-dark {
+  background-color: #0f172a !important;
+  color: #e2e8f0 !important;
+  background-color: #0a0a0a !important;
+  color: #f5f5f5 !important;
+  background-color: #111827 !important;
+  background-color: #0b0f17 !important;
+  color: #f3f4f6 !important;
+  border-color: #1e293b !important;
+}
+
+.reader-theme-dark .reader-card {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  background-color: #171717 !important;
+  border-color: #262626 !important;
+}
+
+.reader-theme-dark *,
+.reader-theme-dark h1,
+.reader-theme-dark h2,
+.reader-theme-dark p,
+.reader-theme-dark div,
+.reader-theme-dark #reader-body-text,
+.reader-theme-dark #reader-body-text * {
+  color: #f3f4f6 !important;
+}
+.reader-theme-dark span,
+.reader-theme-dark #reader-chapter-badge {
+  color: #9ca3af !important;
+}
+
+/* The reader can use a different theme from the rest of the site. */
+.reader-theme-white #voice-rate { color-scheme: light; --menu-bg: #fff; --menu-fg: #111827; }
+.reader-theme-sepia #voice-rate { color-scheme: light; --menu-bg: #faf6eb; --menu-fg: #382d1d; }
+.reader-theme-dark #voice-rate { color-scheme: dark; --menu-bg: #171e2b; --menu-fg: #f3f4f6; }
+#voice-rate, #voice-rate option {
+  background-color: var(--menu-bg, Canvas) !important;
+  color: var(--menu-fg, CanvasText) !important;
+}
+#voice-rate { min-width: 5rem; cursor: pointer; }
+#voice-play span { color: inherit !important; }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  background: #a3a3a3;
+  border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #475569;
+  background: #525252;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+  background: #737373;
+}
+
+/* Smooth Modals */
+.modal-fade-in {
+  animation: modalFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.98) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* OCR Crop Selection Box */
+/* OCR Crop Selection Box (Monochrome) */
+.ocr-crop-box {
+  position: absolute;
+  border: 2px dashed #2563eb;
+  background-color: rgba(37, 99, 235, 0.15);
+  border: 2px dashed #000000;
+  background-color: rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+.dark .ocr-crop-box {
+  border: 2px dashed #ffffff;
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Badge & Clean Accents */
+.badge-clean {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
+}
